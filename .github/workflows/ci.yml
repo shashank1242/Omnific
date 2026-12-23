@@ -79,7 +79,9 @@ jobs:
       contents: read
       id-token: write # Workload Identity Federation; only used on pushes to main
     env:
-      PUSH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      # Images are always built, but only pushed from main once the GCP repository variables are set
+      # (GCP_WIF_PROVIDER, GCP_SERVICE_ACCOUNT, GCP_REGION, GCP_PROJECT).
+      PUSH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GCP_WIF_PROVIDER != '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -96,7 +98,7 @@ jobs:
           - { image: sandbox-runner, file: sandbox/runner.Dockerfile }
           - { image: api, file: services/api/Dockerfile }
           - { image: workflows, file: services/workflows/Dockerfile }
-          - { image: web, file: apps/web/Dockerfile }
+          - { image: web, file: apps/web/Dockerfile, context: apps/web }
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -117,7 +119,7 @@ jobs:
           password: ${{ steps.auth.outputs.access_token }}
       - uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ${{ matrix.context || '.' }}
           file: ${{ matrix.file }}
           push: ${{ env.PUSH == 'true' }}
           # On PRs vars may be unset (and nothing is pushed), so fall back to a local tag.
