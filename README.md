@@ -1,15 +1,79 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/hero-static.svg">
+    <img src="docs/assets/hero.svg" alt="Omnific: type a sentence, get a physics simulation. A double pendulum traces its chaotic path." width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/shashank1242/Omnific/actions/workflows/ci.yml"><img src="https://github.com/shashank1242/Omnific/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white" alt="Python 3.11">
+  <img src="https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white" alt="Next.js 15">
+  <img src="https://img.shields.io/badge/three.js-3D_viewer-000000?logo=threedotjs&logoColor=white" alt="three.js 3D viewer">
+  <img src="https://img.shields.io/badge/Temporal-workflows-141414?logo=temporal&logoColor=white" alt="Temporal workflows">
+  <img src="https://img.shields.io/badge/Blender-export-E87D0D?logo=blender&logoColor=white" alt="Blender export">
+</p>
+
+<p align="center">
+  <a href="#13-run-the-website"><b>🚀 Run it</b></a> ·
+  <a href="#3-how-it-works-end-to-end"><b>⚙️ How it works</b></a> ·
+  <a href="docs/architecture.md"><b>📐 Architecture</b></a> ·
+  <a href="#17-limitations-and-future-work"><b>🧭 Limitations</b></a>
+</p>
+
 # Omnific
 
-**Prompt-to-simulation platform.** A user describes any physical event in plain words, such as "a pizza baking on
-Venus", "an atomic bomb exploding at the event horizon of a black hole" or "how a vacuum-tube computer adds two
-numbers". A pipeline of OpenAI-powered agents researches the physics, writes a mathematical model and the code that
-solves it, runs that code in a locked-down sandbox and checks the result against the laws of physics. It builds a 3D
-scene with real models, dresses it in Blender, and hands the result to a human reviewer. The user then explores an
-interactive simulation in the browser, and can download it as a Blender file.
+**Describe any physical event in plain words. Omnific researches it, solves it, checks it and lets you explore it in 3D.**
+
+> 🍕 *"a pizza baking on Venus"*
+>
+> 🕳️ *"an atomic bomb exploding at the event horizon of a black hole"*
+>
+> 💡 *"how a vacuum-tube computer adds two numbers"*
+
+There is no fixed library of scenarios. A team of OpenAI-powered agents writes the model and the solver for each
+request, runs the code in a locked-down sandbox and checks the result against the laws of physics.
+
+```mermaid
+flowchart LR
+    P(["💬 Your sentence"]) --> R["🔎 Research<br/>cited facts"]
+    R --> M["📐 Model<br/>equations + units"]
+    M --> C["⌨️ Code<br/>a custom solver"]
+    C --> S["🔒 Run<br/>in a sandbox"]
+    S --> E{"⚖️ Check<br/>the physics"}
+    E -- "model is wrong" --> M
+    E -- "code is wrong" --> C
+    E -- passes --> B["🎬 3D scene<br/>+ Blender"]
+    B --> H{"🧑‍🔬 Your review"}
+    H -- "change this" --> M
+    H -- accept --> V(["🌍 Explore it"])
+```
+
+| | |
+|---|---|
+| 🎯 **The solver is the truth** | Motion, effects and charts are played back from the solved result. Game-engine physics is never used for accuracy. |
+| ⚖️ **Checked before shown** | Units, conservation, convergence and geometry are tested automatically, then a second AI model critiques the work. |
+| 🎛️ **Tune it in seconds** | Change any value, re-run the same solver and compare the runs side by side. |
+| 💬 **Edit it in plain words** | *"Put it on the Moon."* Only the parts that need to change run again. |
+| 🎬 **Take it to Blender** | Download a `.blend` file, press Space and watch it play. |
+| 🔍 **Honest by design** | Every result shows its assumptions, its sources and anything it could *not* simulate as asked. |
 
 > **Accuracy comes from the solver layer, not the renderer.** Every result is labelled with its fidelity
-> (analytic / validated numerical / heuristic), its assumptions and its cited sources. Anything the user asked for
-> that could not be simulated as asked is said plainly on the page.
+> (analytic / validated numerical / heuristic), so you always know how far to trust it.
+
+### Try it
+
+You need Docker and an OpenAI API key. The first build takes 15 to 30 minutes.
+
+```bash
+git clone https://github.com/shashank1242/Omnific.git && cd Omnific
+./setup.sh          # Windows: powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+Then open http://localhost:3000. More options are in [Run the website](#13-run-the-website).
+
+<sub>The animation at the top is the double-pendulum demo that ships in this repo, drawn from its solver output by
+[`scripts/make_readme_hero.py`](scripts/make_readme_hero.py).</sub>
 
 A visual overview with data-flow and pipeline diagrams is in
 [`docs/omnific-architecture.html`](docs/omnific-architecture.html). The detailed design is in
