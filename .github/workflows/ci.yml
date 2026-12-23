@@ -79,7 +79,9 @@ jobs:
       contents: read
       id-token: write # Workload Identity Federation; only used on pushes to main
     env:
-      PUSH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      # Images are always built, but only pushed from main once the GCP repository variables are set
+      # (GCP_WIF_PROVIDER, GCP_SERVICE_ACCOUNT, GCP_REGION, GCP_PROJECT).
+      PUSH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GCP_WIF_PROVIDER != '' }}
     strategy:
       fail-fast: false
       matrix:
